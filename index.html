@@ -2,9 +2,10 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -36,10 +37,16 @@
   .cat-list li .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cat-list li.active { background: var(--act-bg); color: var(--act-text); border-bottom-color: var(--act-bg); }
   .cat-list li:not(.active):hover { background: var(--hover); }
-  .side-foot { padding: 12px 24px 18px; display: flex; gap: 8px; border-top: 1px solid var(--garis); flex-shrink: 0; }
-  .side-foot button { flex: 1; font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--garis);
+  .side-foot { padding: 12px 24px 18px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--garis); flex-shrink: 0; }
+  .side-foot button { width: 100%; font: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--garis);
                       border-radius: 4px; background: var(--bg); color: var(--abu); cursor: pointer; }
   .side-foot button:hover { background: var(--hover); color: var(--strong); }
+  .tanya-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
+  .tanya-row input { margin-bottom: 0; flex: 1; }
+  .b-ai { font: inherit; font-size: 14px; font-weight: 500; padding: 0 14px; border: 0; border-radius: 4px;
+          background: #1a73e8; color: #fff; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+  .b-ai:hover { background: #1558b0; }
+  .b-ai:disabled { opacity: .65; cursor: wait; }
 
   /* Konten */
   .main { flex: 1; overflow-y: auto; padding: 0 56px 60px 50px; position: relative; min-width: 0; }
@@ -133,6 +140,8 @@
 <script>
   function setTema(t) {
     document.documentElement.setAttribute('data-theme', t);
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', t === 'dark' ? '#161616' : '#ffffff');
     try { localStorage.setItem('tema', t); } catch (e) {}
   }
   function toggleTema() {
@@ -161,9 +170,7 @@
     <h2>KATEGORI <button class="plus" onclick="bukaModalKategori()" title="Tambah kategori">+</button></h2>
     <ul class="cat-list" id="catList"></ul>
     <div class="side-foot">
-      <button type="button" onclick="eksporJson()" title="Unduh database.json">Ekspor JSON</button>
-      <button type="button" onclick="el('imporFile').click()" title="Muat dari file JSON">Impor JSON</button>
-      <input type="file" id="imporFile" accept=".json,application/json" style="display:none" onchange="imporJson(this)">
+      <button type="button" id="btnSync" onclick="muat(true)" title="Muat ulang data terbaru dari Google Sheets">Muat Ulang Google Sheets</button>
     </div>
   </aside>
 
@@ -212,7 +219,10 @@
         <label class="tbn" id="warnaLbl" title="Warna teks"><span class="hrf">A</span><input type="color" id="warnaIn" value="#e53935" oninput="warna(this.value)"></label>
       </div>
     </div>
-    <input id="itemTanya" placeholder="Pertanyaan / judul">
+    <div class="tanya-row">
+      <input id="itemTanya" placeholder="Pertanyaan / judul">
+      <button type="button" class="b-ai" id="btnAi" onclick="jawabOtomatisAi()" title="Isi jawaban otomatis menggunakan Gemini AI">&#10024; Jawab AI</button>
+    </div>
     <div class="rt" id="itemJawab" contenteditable="true" data-ph="Jawaban"></div>
     <div class="btns">
       <button class="b-batal" onclick="tutup('mItem')">Batal</button>
@@ -378,8 +388,8 @@
     });
   }
 
-  const DB_KEY = 'tanya_jawab_db_v1';
-  const JSON_FILE = 'database.json';
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbwKwWkbAXnZevkef4Zila9JqmEGypaztA3Uo1N_BJmAgk56Dy9ULusSvRWlPQFiyHv1/exec';
+  const DB_KEY = 'tanya_jawab_sheets_cache_v1';
   let DB = { kategori: [], item: [] };
   let aktif = null;            // id kategori terpilih
   const terbuka = new Set();   // id item yang jawabannya tampil
@@ -387,7 +397,6 @@
   function el(id) { return document.getElementById(id); }
   function tutup(id) { el(id).classList.remove('show'); }
   function toggleSide() { el('app').classList.toggle('hide-side'); }
-  function buatId(prefix) { return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
   function infoToast(pesan) {
     const t = el('toast');
@@ -397,99 +406,66 @@
     toastT = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
-  function simpanKeStorage() {
-    try {
-      localStorage.setItem(DB_KEY, JSON.stringify(DB));
-    } catch (e) {
-      alert('Gagal menyimpan ke penyimpanan browser: ' + e.message);
-    }
+  function simpanCache() {
+    try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch (e) {}
   }
 
-  function validasiDb(data) {
-    if (!data || typeof data !== 'object') return { kategori: [], item: [] };
-    return {
-      kategori: Array.isArray(data.kategori) ? data.kategori : [],
-      item: Array.isArray(data.item) ? data.item : []
+  async function apiPost(payload) {
+    const res = await fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (json.status !== 'ok') throw new Error(json.message || 'Terjadi kesalahan pada server');
+    return json.data;
+  }
+
+  function terapkanData(d) {
+    DB = {
+      kategori: Array.isArray(d.kategori) ? d.kategori : [],
+      item: Array.isArray(d.item) ? d.item : []
     };
-  }
-
-  function selesaiMuat() {
-    if (!aktif && DB.kategori.length) aktif = DB.kategori[0].id;
+    if (!aktif || !DB.kategori.some(k => k.id === aktif)) {
+      aktif = DB.kategori.length ? DB.kategori[0].id : null;
+    }
     const first = DB.item.find(i => i.kategoriId === aktif);
-    if (first) terbuka.add(first.id);
+    if (first && !DB.item.some(i => i.kategoriId === aktif && terbuka.has(i.id))) {
+      terbuka.add(first.id);
+    }
     render();
   }
 
-  async function muat() {
-    // 1. Cek localStorage terlebih dahulu (menyimpan perubahan lokal terbaru)
-    try {
-      const lokal = localStorage.getItem(DB_KEY);
-      if (lokal) {
-        DB = validasiDb(JSON.parse(lokal));
-        selesaiMuat();
-        return;
-      }
-    } catch (e) {}
+  async function muat(manual) {
+    const btn = el('btnSync');
+    if (btn) btn.disabled = true;
 
-    // 2. Jika belum ada di localStorage, muat dari file database.json
-    try {
-      const res = await fetch(JSON_FILE, { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      DB = validasiDb(data);
-      simpanKeStorage();
-    } catch (e) {
-      // Fallback jika database.json tidak ditemukan atau dibuka via file:// tanpa server
-      DB = {
-        kategori: [{ id: 'kat_1', nama: 'Umum' }],
-        item: [{
-          id: 'item_1',
-          kategoriId: 'kat_1',
-          pertanyaan: 'Contoh Pertanyaan',
-          jawaban: 'Database kini menggunakan format <b>JSON</b> (<code>database.json</code> + <code>localStorage</code>). Gunakan tombol <b>Ekspor JSON</b> atau <b>Impor JSON</b> di sidebar untuk mencadangkan atau memindahkan data.'
-        }]
-      };
-      simpanKeStorage();
-    }
-    selesaiMuat();
-  }
-
-  function eksporJson() {
-    const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = JSON_FILE;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    infoToast('File database.json berhasil diunduh');
-  }
-
-  function imporJson(input) {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
+    // 1. Muat cache lokal lebih dulu agar tampilan langsung muncul tanpa menunggu jaringan
+    if (!manual) {
       try {
-        const parsed = JSON.parse(ev.target.result);
-        if (!Array.isArray(parsed.kategori) || !Array.isArray(parsed.item)) {
-          throw new Error('Struktur JSON harus memiliki array "kategori" dan "item".');
-        }
-        DB = validasiDb(parsed);
-        simpanKeStorage();
-        aktif = DB.kategori.length ? DB.kategori[0].id : null;
-        terbuka.clear();
-        selesaiMuat();
-        infoToast('Database JSON berhasil dimuat');
-      } catch (err) {
-        alert('File JSON tidak valid: ' + err.message);
-      } finally {
-        input.value = '';
+        const lokal = localStorage.getItem(DB_KEY);
+        if (lokal) terapkanData(JSON.parse(lokal));
+      } catch (e) {}
+    }
+
+    // 2. Ambil data terbaru dari Google Sheets
+    try {
+      const sep = GAS_URL.includes('?') ? '&' : '?';
+      const res = await fetch(GAS_URL + sep + 'api=1&t=' + Date.now());
+      const json = await res.json();
+      if (json.status !== 'ok') throw new Error(json.message || 'Gagal membaca data');
+      terapkanData(json);
+      simpanCache();
+      if (manual) infoToast('Data berhasil disinkronkan dari Google Sheets');
+    } catch (e) {
+      if (!DB.kategori.length) {
+        el('judul').textContent = 'Gagal memuat: ' + e.message;
+      } else if (manual) {
+        alert('Gagal sinkronisasi: ' + e.message);
       }
-    };
-    reader.readAsText(file);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   function render() {
@@ -581,6 +557,30 @@
     return w;
   }
 
+  /* Jawab Otomatis menggunakan Gemini AI */
+  async function jawabOtomatisAi() {
+    const tanya = el('itemTanya').value.trim();
+    if (!tanya) {
+      alert('Ketik pertanyaan terlebih dahulu sebelum menekan tombol Jawab AI.');
+      el('itemTanya').focus();
+      return;
+    }
+    const btn = el('btnAi');
+    const teksAsli = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = 'Menjawab...';
+    try {
+      const hasil = await apiPost({ action: 'tanyaGemini', pertanyaan: tanya });
+      el('itemJawab').innerHTML = toHtml(hasil);
+      infoToast('Jawaban Gemini berhasil diisi');
+    } catch (e) {
+      alert('Gagal meminta jawaban Gemini: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = teksAsli;
+    }
+  }
+
   /* Tambah / edit kategori */
   function bukaModalKategori(k) {
     editKatId = k ? k.id : null;
@@ -588,20 +588,29 @@
     el('katNama').value = k ? k.nama : '';
     el('mKat').classList.add('show'); el('katNama').focus();
   }
-  function simpanKategori() {
+  async function simpanKategori() {
     const nama = el('katNama').value.trim();
     if (!nama) { el('katNama').focus(); return; }
-    if (editKatId) {
-      const k = DB.kategori.find(x => x.id === editKatId);
-      if (k) k.nama = nama;
-    } else {
-      const rec = { id: buatId('kat'), nama: nama };
-      DB.kategori.push(rec);
-      aktif = rec.id;
+    const b = el('katSimpan'); b.disabled = true;
+    try {
+      if (editKatId) {
+        const rec = await apiPost({ action: 'editKategori', id: editKatId, nama: nama });
+        const k = DB.kategori.find(x => x.id === rec.id);
+        if (k) k.nama = rec.nama;
+      } else {
+        const rec = await apiPost({ action: 'tambahKategori', nama: nama });
+        DB.kategori.push(rec);
+        aktif = rec.id;
+      }
+      simpanCache();
+      tutup('mKat');
+      render();
+      infoToast('Kategori tersimpan di Google Sheets');
+    } catch (e) {
+      alert('Gagal: ' + e.message);
+    } finally {
+      b.disabled = false;
     }
-    simpanKeStorage();
-    tutup('mKat');
-    render();
   }
 
   /* Tambah / edit item */
@@ -613,20 +622,29 @@
     rentang = null;
     el('mItem').classList.add('show'); el('itemTanya').focus();
   }
-  function simpanItem() {
+  async function simpanItem() {
     const t = el('itemTanya').value.trim(), j = ambilJawaban();
     if (!t) { el('itemTanya').focus(); return; }
-    if (editItemId) {
-      const it = DB.item.find(x => x.id === editItemId);
-      if (it) { it.pertanyaan = t; it.jawaban = j; }
-    } else {
-      const rec = { id: buatId('item'), kategoriId: aktif, pertanyaan: t, jawaban: j };
-      DB.item.push(rec);
-      terbuka.add(rec.id);
+    const b = el('itemSimpan'); b.disabled = true;
+    try {
+      if (editItemId) {
+        const rec = await apiPost({ action: 'editItem', id: editItemId, pertanyaan: t, jawaban: j });
+        const it = DB.item.find(x => x.id === rec.id);
+        if (it) { it.pertanyaan = rec.pertanyaan; it.jawaban = rec.jawaban; }
+      } else {
+        const rec = await apiPost({ action: 'tambahItem', kategoriId: aktif, pertanyaan: t, jawaban: j });
+        DB.item.push(rec);
+        terbuka.add(rec.id);
+      }
+      simpanCache();
+      tutup('mItem');
+      render();
+      infoToast('Item tersimpan di Google Sheets');
+    } catch (e) {
+      alert('Gagal: ' + e.message);
+    } finally {
+      b.disabled = false;
     }
-    simpanKeStorage();
-    tutup('mItem');
-    render();
   }
 
   /* Hapus */
@@ -635,24 +653,34 @@
     hapusAksi = aksi;
     el('mHapus').classList.add('show');
   }
-  function konfirmasiHapus() {
+  async function konfirmasiHapus() {
     if (!hapusAksi) return;
-    hapusAksi();
-    simpanKeStorage();
-    tutup('mHapus');
-    hapusAksi = null;
-    render();
+    const b = el('hapusYa'); b.disabled = true;
+    try {
+      await hapusAksi();
+      simpanCache();
+      tutup('mHapus');
+      hapusAksi = null;
+      render();
+      infoToast('Berhasil dihapus');
+    } catch (e) {
+      alert('Gagal: ' + e.message);
+    } finally {
+      b.disabled = false;
+    }
   }
   function mintaHapusKategori(k) {
     const n = DB.item.filter(i => i.kategoriId === k.id).length;
-    mintaHapus('Hapus kategori "' + k.nama + '"' + (n ? ' beserta ' + n + ' item di dalamnya' : '') + '?', () => {
+    mintaHapus('Hapus kategori "' + k.nama + '"' + (n ? ' beserta ' + n + ' item di dalamnya' : '') + '?', async () => {
+      await apiPost({ action: 'hapusKategori', id: k.id });
       DB.item = DB.item.filter(i => i.kategoriId !== k.id);
       DB.kategori = DB.kategori.filter(x => x.id !== k.id);
       if (aktif === k.id) aktif = DB.kategori.length ? DB.kategori[0].id : null;
     });
   }
   function mintaHapusItem(i) {
-    mintaHapus('Hapus item "' + i.pertanyaan + '"?', () => {
+    mintaHapus('Hapus item "' + i.pertanyaan + '"?', async () => {
+      await apiPost({ action: 'hapusItem', id: i.id });
       DB.item = DB.item.filter(x => x.id !== i.id);
       terbuka.delete(i.id);
     });
