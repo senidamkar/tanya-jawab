@@ -129,12 +129,98 @@
   .rt:focus { border-color: var(--abu); }
   .rt:empty::before { content: attr(data-ph); color: #888; }
 
+  /* Modal lebar & mode checklist */
+  .modal.lebar { max-height: 92vh; display: flex; flex-direction: column; }
+  .modal.lebar.drop-aktif { outline: 2px dashed #1a73e8; outline-offset: -6px; }
+  .modal.mode-check .fmt-only { display: none; }
+  .ed-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+
+  /* Galeri gambar di modal editor */
+  .gbr-ed { display: none; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .gbr-ed.ada { display: flex; }
+  .gbr-card { position: relative; width: 96px; height: 96px; border-radius: 6px; overflow: hidden;
+              border: 1px solid var(--in-border); background: var(--side-bg); flex-shrink: 0; }
+  .gbr-card img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+  .gbr-card.loading img { opacity: .45; }
+  .gbr-card .gbr-spin { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+                        font-size: 11px; font-weight: 600; color: #fff; background: rgba(0,0,0,.45); text-align: center; padding: 4px; }
+  .gbr-card .gbr-x { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0;
+                     background: rgba(0,0,0,.68); color: #fff; cursor: pointer; font-size: 15px; line-height: 1;
+                     display: flex; align-items: center; justify-content: center; padding: 0; }
+  .gbr-card .gbr-x:hover { background: #c0392b; }
+
+  /* Checklist editor (gaya Google Keep) */
+  .keep-ed { min-height: 150px; max-height: 45vh; overflow-y: auto; padding: 6px 8px; margin-bottom: 12px;
+             border: 1px solid var(--in-border); border-radius: 4px; background: var(--in-bg); color: var(--in-text);
+             font-family: 'Segoe UI', Candara, sans-serif; }
+  .keep-ed-row { display: flex; align-items: center; gap: 8px; padding: 4px 4px; border-radius: 4px; }
+  .keep-ed-row:focus-within { background: var(--hover); }
+  .keep-ed-row input[type=checkbox] { width: 18px; height: 18px; margin: 0; cursor: pointer; accent-color: #1a73e8; flex-shrink: 0; }
+  .keep-ed-row input[type=text] { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--in-text);
+                                  font: inherit; font-size: 16px; padding: 4px 2px; margin: 0; outline: none; }
+  .keep-ed-row.done input[type=text] { text-decoration: line-through; color: var(--muted); }
+  .keep-ed-del { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1;
+                 padding: 2px 6px; border-radius: 4px; opacity: .7; flex-shrink: 0; }
+  .keep-ed-del:hover { color: #e53935; opacity: 1; background: var(--hover); }
+  .keep-ed-add { display: flex; align-items: center; gap: 8px; padding: 6px 6px; margin-top: 2px; color: var(--muted);
+                 cursor: pointer; border: 0; background: none; font: inherit; font-size: 15px; width: 100%; text-align: left; border-radius: 4px; }
+  .keep-ed-add:hover { background: var(--hover); color: var(--in-text); }
+  .keep-ed-sep { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 4px; padding-top: 8px;
+                 border-top: 1px solid var(--garis); font-size: 13px; color: var(--muted); }
+  .keep-ed-sep button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; padding: 2px 4px; border-radius: 4px; }
+  .keep-ed-sep button:hover { color: var(--strong); background: var(--hover); }
+
+  /* Galeri gambar di tampilan utama */
+  .galeri-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 6px 0 12px; }
+  .galeri-view.satu { grid-template-columns: minmax(0, 420px); }
+  .galeri-view img { width: 100%; height: 190px; object-fit: cover; border-radius: 8px; cursor: zoom-in;
+                     border: 1px solid var(--garis); background: var(--side-bg); display: block; transition: transform .15s, opacity .15s; }
+  .galeri-view.satu img { height: auto; max-height: 360px; object-fit: contain; background: var(--side-bg); }
+  .galeri-view img:hover { opacity: .92; }
+
+  /* Checklist di tampilan utama (interaktif ala Google Keep) */
+  .keep-view { display: flex; flex-direction: column; gap: 4px; padding: 2px 0; }
+  .keep-item { display: flex; align-items: flex-start; gap: 11px; padding: 5px 6px; border-radius: 6px; cursor: pointer;
+               transition: background .15s; user-select: none; }
+  .keep-item:hover { background: var(--hover); }
+  .keep-chk { width: 21px; height: 21px; margin-top: 5px; border: 2px solid var(--abu); border-radius: 4px; flex-shrink: 0;
+              display: flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s; }
+  .keep-chk svg { width: 14px; height: 14px; opacity: 0; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .keep-item.done .keep-chk { background: #1a73e8; border-color: #1a73e8; }
+  .keep-item.done .keep-chk svg { opacity: 1; }
+  .keep-txt { flex: 1; min-width: 0; font-size: 21px; line-height: 30px; word-break: break-word; }
+  .keep-item.done .keep-txt { text-decoration: line-through; color: var(--muted); }
+  .keep-sep { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 4px 4px; border-top: 1px solid var(--garis);
+              font-size: 15px; font-weight: 500; color: var(--muted); cursor: pointer; background: none; border-left: 0; border-right: 0; border-bottom: 0;
+              font-family: 'Poppins', 'Segoe UI', sans-serif; width: 100%; text-align: left; }
+  .keep-sep:hover { color: var(--strong); }
+  .keep-sep svg { width: 15px; height: 15px; transition: transform .2s; flex-shrink: 0; }
+  .keep-sep.tutup svg { transform: rotate(-90deg); }
+  .keep-done-box { display: flex; flex-direction: column; gap: 4px; }
+  .keep-done-box.hide { display: none; }
+
+  /* Lightbox preview gambar */
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; z-index: 30; padding: 24px; }
+  .lightbox.show { display: flex; }
+  .lb-img { max-width: 92vw; max-height: 86vh; border-radius: 6px; box-shadow: 0 10px 36px rgba(0,0,0,.6); object-fit: contain; }
+  .lb-btn { position: fixed; background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 50%; width: 42px; height: 42px;
+            font-size: 24px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .lb-btn:hover { background: rgba(255,255,255,.32); }
+  .lb-close { top: 16px; right: 20px; }
+  .lb-prev { left: 16px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 16px; top: 50%; transform: translateY(-50%); }
+  .lb-info { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); color: #ddd; font-size: 14px;
+             background: rgba(0,0,0,.55); padding: 4px 12px; border-radius: 14px; }
+
   @media (max-width: 800px) {
     .side { position: absolute; z-index: 5; height: 100%; width: 260px; }
     .hide-side .side { margin-left: -260px; }
     .cat-list li { font-size: 18px; }
     .main, .hide-side .main { padding: 0 20px 40px; }
     .main h1 { padding-top: 60px; font-size: 26px; }
+    .galeri-view { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    .galeri-view img { height: 145px; }
+    .keep-txt { font-size: 19px; line-height: 27px; }
   }
 </style>
 <script>
@@ -203,27 +289,39 @@
 
 <!-- Modal item -->
 <div class="modal-bg" id="mItem">
-  <div class="modal lebar">
+  <div class="modal lebar" id="mItemBox">
     <div class="mhead">
       <h4 id="itemJudul">Tambah Item</h4>
       <div class="tb">
-        <button type="button" class="tbn" data-cmd="bold" title="Tebal (Ctrl+B)" onmousedown="event.preventDefault()" onclick="fmt('bold')"><b>B</b></button>
-        <button type="button" class="tbn" data-cmd="italic" title="Miring (Ctrl+I)" onmousedown="event.preventDefault()" onclick="fmt('italic')"><i style="font-family:serif">I</i></button>
-        <button type="button" class="tbn" data-cmd="underline" title="Garis bawah (Ctrl+U)" onmousedown="event.preventDefault()" onclick="fmt('underline')"><u>U</u></button>
-        <span class="sep"></span>
-        <button type="button" class="tbn" data-cmd="insertUnorderedList" title="Bullets" onmousedown="event.preventDefault()" onclick="fmt('insertUnorderedList')">
+        <button type="button" class="tbn fmt-only" data-cmd="bold" title="Tebal (Ctrl+B)" onmousedown="event.preventDefault()" onclick="fmt('bold')"><b>B</b></button>
+        <button type="button" class="tbn fmt-only" data-cmd="italic" title="Miring (Ctrl+I)" onmousedown="event.preventDefault()" onclick="fmt('italic')"><i style="font-family:serif">I</i></button>
+        <button type="button" class="tbn fmt-only" data-cmd="underline" title="Garis bawah (Ctrl+U)" onmousedown="event.preventDefault()" onclick="fmt('underline')"><u>U</u></button>
+        <span class="sep fmt-only"></span>
+        <button type="button" class="tbn fmt-only" data-cmd="insertUnorderedList" title="Bullets" onmousedown="event.preventDefault()" onclick="fmt('insertUnorderedList')">
           <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="4" cy="6" r="1.7"/><circle cx="4" cy="12" r="1.7"/><circle cx="4" cy="18" r="1.7"/><path d="M9 6h12M9 12h12M9 18h12" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
-        <button type="button" class="tbn" data-cmd="insertOrderedList" title="Penomoran" onmousedown="event.preventDefault()" onclick="fmt('insertOrderedList')">
+        <button type="button" class="tbn fmt-only" data-cmd="insertOrderedList" title="Penomoran" onmousedown="event.preventDefault()" onclick="fmt('insertOrderedList')">
           <svg viewBox="0 0 24 24" fill="currentColor"><text x="0" y="8" font-size="7.5">1</text><text x="0" y="14" font-size="7.5">2</text><text x="0" y="20" font-size="7.5">3</text><path d="M9 6h12M9 12h12M9 18h12" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
-        <span class="sep"></span>
-        <label class="tbn" id="warnaLbl" title="Warna teks"><span class="hrf">A</span><input type="color" id="warnaIn" value="#e53935" oninput="warna(this.value)"></label>
+        <span class="sep fmt-only"></span>
+        <label class="tbn fmt-only" id="warnaLbl" title="Warna teks"><span class="hrf">A</span><input type="color" id="warnaIn" value="#e53935" oninput="warna(this.value)"></label>
+        <span class="sep fmt-only"></span>
+        <button type="button" class="tbn" id="btnModeCheck" title="Mode checklist / kotak centang (Google Keep)" onclick="toggleModeCheck()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>
+        </button>
+        <button type="button" class="tbn" id="btnTambahGbr" title="Tambahkan gambar (upload ke Google Drive)" onclick="el('inGambar').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-6 6-3-3-4 4"/></svg>
+        </button>
+        <input type="file" id="inGambar" accept="image/*" multiple style="display:none" onchange="pilihGambar(this)">
       </div>
     </div>
     <div class="tanya-row">
       <input id="itemTanya" placeholder="Pertanyaan / judul">
       <button type="button" class="b-ai" id="btnAi" onclick="jawabOtomatisAi()" title="Isi jawaban otomatis menggunakan Gemini AI">&#10024; Jawab AI</button>
     </div>
-    <div class="rt" id="itemJawab" contenteditable="true" data-ph="Jawaban"></div>
+    <div class="ed-scroll">
+      <div class="gbr-ed" id="gbrEditor"></div>
+      <div class="rt" id="itemJawab" contenteditable="true" data-ph="Jawaban (bisa juga tempel/seret gambar ke sini)"></div>
+      <div class="keep-ed" id="keepEditor" style="display:none"></div>
+    </div>
     <div class="btns">
       <button class="b-batal" onclick="tutup('mItem')">Batal</button>
       <button class="b-simpan" id="itemSimpan" onclick="simpanItem()">Simpan</button>
@@ -243,6 +341,15 @@
       <button class="b-hapus" id="hapusYa" onclick="konfirmasiHapus()">Hapus</button>
     </div>
   </div>
+</div>
+
+<!-- Lightbox gambar -->
+<div class="lightbox" id="lightbox" onclick="if(event.target===this)tutupLightbox()">
+  <button type="button" class="lb-btn lb-close" onclick="tutupLightbox()" title="Tutup (Esc)">&times;</button>
+  <button type="button" class="lb-btn lb-prev" id="lbPrev" onclick="geserLightbox(-1)" title="Sebelumnya">&#8249;</button>
+  <img class="lb-img" id="lbImg" alt="Preview gambar">
+  <button type="button" class="lb-btn lb-next" id="lbNext" onclick="geserLightbox(1)" title="Berikutnya">&#8250;</button>
+  <div class="lb-info" id="lbInfo"></div>
 </div>
 
 <script>
@@ -312,16 +419,105 @@
     return out.innerHTML;
   }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function escAttr(t) { return esc(t).replace(/"/g, '&quot;'); }
+  function srcGambarAman(u) {
+    u = String(u || '').trim();
+    if (/^https?:\/\//i.test(u)) return u;
+    if (/^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(u)) return u;
+    return '';
+  }
+  function driveIdDariUrl(u) {
+    const m = String(u || '').match(/(?:lh3\.googleusercontent\.com\/d\/|[?&]id=|\/file\/d\/)([a-zA-Z0-9_-]{15,})/);
+    return m ? m[1] : '';
+  }
+  function pasangFallbackGambar(img) {
+    img.onerror = () => {
+      if (img.dataset.fb) return;
+      const id = driveIdDariUrl(img.src);
+      if (id) {
+        img.dataset.fb = '1';
+        img.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1600';
+      }
+    };
+  }
   // Jawaban lama (teks biasa) tetap tampil; jawaban baru (HTML) disanitasi dulu
   function toHtml(s) {
     s = String(s || '');
     if (!/<\/?(b|i|u|ul|ol|li|br|div|span|p|strong|em|font)\b/i.test(s)) return esc(s).replace(/\n/g, '<br>');
     return sanitasi(s);
   }
-  function teksJawaban(s) { const d = document.createElement('div'); d.innerHTML = toHtml(s); return d.textContent; }
 
-  /* ===== Editor jawaban ===== */
+  /* ===== Parsing & Serialisasi Catatan (Teks / Checklist + Gambar) ===== */
+  function parseJawaban(raw) {
+    raw = String(raw || '');
+    if (!/<\/?(b|i|u|ul|ol|li|br|div|span|p|strong|em|font|img)\b/i.test(raw)) {
+      return { mode: 'teks', gambar: [], html: esc(raw).replace(/\n/g, '<br>'), checklist: [] };
+    }
+    const doc = new DOMParser().parseFromString(raw, 'text/html');
+    const gambar = [];
+    doc.body.querySelectorAll('.galeri-gbr img, img').forEach(im => {
+      const s = srcGambarAman(im.getAttribute('src'));
+      if (s && !gambar.some(g => g.src === s)) gambar.push({ src: s, alt: im.getAttribute('alt') || '' });
+    });
+    doc.body.querySelectorAll('.galeri-gbr').forEach(g => g.remove());
+
+    const ulCheck = doc.body.querySelector('ul.keep-list');
+    if (ulCheck) {
+      const checklist = [];
+      ulCheck.querySelectorAll(':scope > li').forEach(li => {
+        checklist.push({
+          text: (li.textContent || '').replace(/\r?\n/g, ' ').trim(),
+          done: li.getAttribute('data-done') === '1'
+        });
+      });
+      return { mode: 'checklist', gambar, html: '', checklist };
+    }
+    const out = document.createElement('div');
+    bersihkan(doc.body, out);
+    return { mode: 'teks', gambar, html: out.innerHTML, checklist: [] };
+  }
+
+  function rakitJawaban({ mode, gambar, html, checklist }) {
+    let hasil = '';
+    const gbrValid = (gambar || []).filter(g => !g.uploading && srcGambarAman(g.src));
+    if (gbrValid.length) {
+      hasil += '<div class="galeri-gbr">' +
+        gbrValid.map(g => '<img src="' + escAttr(g.src) + '" alt="' + escAttr(g.alt || 'Gambar') + '">').join('') +
+        '</div>';
+    }
+    if (mode === 'checklist') {
+      const list = (checklist || []).filter(c => c.text.trim() !== '');
+      if (list.length) {
+        hasil += '<ul class="keep-list">' +
+          list.map(c => '<li data-done="' + (c.done ? '1' : '0') + '">' + esc(c.text.trim()) + '</li>').join('') +
+          '</ul>';
+      }
+    } else {
+      const bersih = sanitasi(html || '');
+      const d = document.createElement('div');
+      d.innerHTML = bersih;
+      if (d.textContent.trim() || d.querySelector('li')) hasil += bersih;
+    }
+    return hasil;
+  }
+
+  function teksJawaban(s) {
+    const p = parseJawaban(s);
+    if (p.mode === 'checklist') return p.checklist.map(c => c.text).join(' ');
+    const d = document.createElement('div');
+    d.innerHTML = p.html;
+    return d.textContent;
+  }
+
+  /* ===== Editor jawaban (Rich Text, Checklist Google Keep, & Upload Gambar) ===== */
   let rentang = null;
+  let edMode = 'teks';          // 'teks' | 'checklist'
+  let edGambar = [];            // [{ id, src, alt, uploading }]
+  let edChecklist = [];         // [{ id, text, done }]
+  let edSelesaiTutup = false;
+  let uidSeq = 1;
+  function nextUid() { return 'u' + (uidSeq++); }
+
   document.addEventListener('selectionchange', () => {
     const ed = el('itemJawab'), sel = window.getSelection();
     if (sel.rangeCount && ed.contains(sel.anchorNode)) { rentang = sel.getRangeAt(0).cloneRange(); statusTool(); }
@@ -344,19 +540,360 @@
       b.classList.toggle('on', on);
     });
   }
-  function ambilJawaban() {
-    const ed = el('itemJawab');
-    if (!ed.textContent.trim() && !ed.querySelector('li')) return '';
-    return sanitasi(ed.innerHTML);
+
+  function setEditorMode(mode) {
+    edMode = mode;
+    el('mItemBox').classList.toggle('mode-check', mode === 'checklist');
+    el('btnModeCheck').classList.toggle('on', mode === 'checklist');
+    el('itemJawab').style.display = mode === 'teks' ? '' : 'none';
+    el('keepEditor').style.display = mode === 'checklist' ? '' : 'none';
+    if (mode === 'checklist') renderKeepEditor();
   }
-  // Paste: pertahankan tebal/miring/garis bawah/list/warna, buang sisanya
+
+  function htmlKeBarisTeks(html) {
+    const doc = new DOMParser().parseFromString(html || '', 'text/html');
+    const baris = [];
+    function jalan(node, buf) {
+      node.childNodes.forEach(n => {
+        if (n.nodeType === 3) { buf.val += n.nodeValue; return; }
+        if (n.nodeType !== 1) return;
+        const t = n.tagName.toLowerCase();
+        if (t === 'br') { baris.push(buf.val); buf.val = ''; return; }
+        if (['div','p','li','h1','h2','h3','h4','h5','h6'].includes(t)) {
+          if (buf.val.trim()) { baris.push(buf.val); buf.val = ''; }
+          const sub = { val: '' };
+          jalan(n, sub);
+          if (sub.val.trim()) baris.push(sub.val);
+          return;
+        }
+        jalan(n, buf);
+      });
+    }
+    const b = { val: '' };
+    jalan(doc.body, b);
+    if (b.val.trim()) baris.push(b.val);
+    return baris.map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  }
+
+  function toggleModeCheck() {
+    if (edMode === 'teks') {
+      const baris = htmlKeBarisTeks(el('itemJawab').innerHTML);
+      edChecklist = baris.length
+        ? baris.map(t => ({ id: nextUid(), text: t, done: false }))
+        : [{ id: nextUid(), text: '', done: false }];
+      edSelesaiTutup = false;
+      setEditorMode('checklist');
+      const firstIn = el('keepEditor').querySelector('input[type="text"]');
+      if (firstIn) firstIn.focus();
+    } else {
+      const semua = [
+        ...edChecklist.filter(c => !c.done && c.text.trim()),
+        ...edChecklist.filter(c => c.done && c.text.trim())
+      ];
+      el('itemJawab').innerHTML = semua.map(c => '<div>' + esc(c.text.trim()) + '</div>').join('');
+      setEditorMode('teks');
+      el('itemJawab').focus();
+    }
+  }
+
+  function renderKeepEditor(focusId) {
+    const box = el('keepEditor');
+    box.innerHTML = '';
+    const aktifList = edChecklist.filter(c => !c.done);
+    const selesaiList = edChecklist.filter(c => c.done);
+
+    const buatBaris = c => {
+      const row = document.createElement('div');
+      row.className = 'keep-ed-row' + (c.done ? ' done' : '');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = c.done;
+      cb.onchange = () => {
+        c.done = cb.checked;
+        renderKeepEditor();
+      };
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.value = c.text;
+      inp.placeholder = 'Tulis item...';
+      inp.dataset.cid = c.id;
+      inp.oninput = () => { c.text = inp.value; };
+      inp.onkeydown = ev => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          const baru = { id: nextUid(), text: '', done: c.done };
+          const idx = edChecklist.findIndex(x => x.id === c.id);
+          edChecklist.splice(idx + 1, 0, baru);
+          renderKeepEditor(baru.id);
+        } else if (ev.key === 'Backspace' && inp.value === '' && edChecklist.length > 1) {
+          ev.preventDefault();
+          const list = c.done ? selesaiList : aktifList;
+          const pos = list.findIndex(x => x.id === c.id);
+          const prev = list[pos - 1] || list[pos + 1];
+          edChecklist = edChecklist.filter(x => x.id !== c.id);
+          renderKeepEditor(prev ? prev.id : null);
+        } else if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
+          const inputs = [...box.querySelectorAll('input[type="text"]')];
+          const cur = inputs.indexOf(inp);
+          const nxt = inputs[cur + (ev.key === 'ArrowDown' ? 1 : -1)];
+          if (nxt) { ev.preventDefault(); nxt.focus(); }
+        }
+      };
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'keep-ed-del';
+      del.title = 'Hapus baris';
+      del.innerHTML = '&times;';
+      del.onclick = () => {
+        edChecklist = edChecklist.filter(x => x.id !== c.id);
+        if (!edChecklist.length) edChecklist.push({ id: nextUid(), text: '', done: false });
+        renderKeepEditor();
+      };
+      row.append(cb, inp, del);
+      return row;
+    };
+
+    aktifList.forEach(c => box.appendChild(buatBaris(c)));
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'keep-ed-add';
+    addBtn.innerHTML = '<span>+</span><span>Item daftar</span>';
+    addBtn.onclick = () => {
+      const baru = { id: nextUid(), text: '', done: false };
+      edChecklist.push(baru);
+      renderKeepEditor(baru.id);
+    };
+    box.appendChild(addBtn);
+
+    if (selesaiList.length) {
+      const sep = document.createElement('div');
+      sep.className = 'keep-ed-sep';
+      const tog = document.createElement('button');
+      tog.type = 'button';
+      tog.textContent = (edSelesaiTutup ? '▸ ' : '▾ ') + selesaiList.length + ' item selesai';
+      tog.onclick = () => { edSelesaiTutup = !edSelesaiTutup; renderKeepEditor(); };
+      const clr = document.createElement('button');
+      clr.type = 'button';
+      clr.textContent = 'Hapus centang semua';
+      clr.onclick = () => {
+        edChecklist.forEach(c => { c.done = false; });
+        renderKeepEditor();
+      };
+      sep.append(tog, clr);
+      box.appendChild(sep);
+      if (!edSelesaiTutup) selesaiList.forEach(c => box.appendChild(buatBaris(c)));
+    }
+
+    if (focusId) {
+      const target = box.querySelector('input[data-cid="' + focusId + '"]');
+      if (target) target.focus();
+    }
+  }
+
+  /* ===== Upload & Preview Gambar (Google Drive via GAS) ===== */
+  function renderGbrEditor() {
+    const box = el('gbrEditor');
+    box.innerHTML = '';
+    box.classList.toggle('ada', edGambar.length > 0);
+    const sedangUpload = edGambar.some(g => g.uploading);
+    el('itemSimpan').disabled = sedangUpload;
+    el('itemSimpan').textContent = sedangUpload ? 'Mengunggah...' : 'Simpan';
+
+    edGambar.forEach((g, idx) => {
+      const card = document.createElement('div');
+      card.className = 'gbr-card' + (g.uploading ? ' loading' : '');
+      const img = document.createElement('img');
+      img.src = g.src;
+      img.alt = g.alt || 'Gambar';
+      pasangFallbackGambar(img);
+      img.onclick = () => {
+        const siap = edGambar.filter(x => !x.uploading).map(x => x.src);
+        const p = siap.indexOf(g.src);
+        if (p >= 0) bukaLightbox(siap, p);
+      };
+      card.appendChild(img);
+      if (g.uploading) {
+        const sp = document.createElement('div');
+        sp.className = 'gbr-spin';
+        sp.textContent = 'Upload...';
+        card.appendChild(sp);
+      }
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'gbr-x';
+      x.title = 'Hapus gambar';
+      x.innerHTML = '&times;';
+      x.onclick = () => {
+        edGambar.splice(idx, 1);
+        renderGbrEditor();
+      };
+      card.appendChild(x);
+      box.appendChild(card);
+    });
+  }
+
+  function kompresGambar(file, maxSisi = 1600, kualitas = 0.85) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Format gambar tidak didukung'));
+        img.onload = () => {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxSisi || h > maxSisi) {
+            const r = Math.min(maxSisi / w, maxSisi / h);
+            w = Math.round(w * r);
+            h = Math.round(h * r);
+          }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const pakaiPng = file.type === 'image/png' && file.size <= 1200000;
+          const mime = pakaiPng ? 'image/png' : 'image/jpeg';
+          const dataUrl = pakaiPng ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', kualitas);
+          const base64 = dataUrl.split(',')[1];
+          const ext = pakaiPng ? '.png' : '.jpg';
+          const nama = (file.name ? file.name.replace(/\.[^.]+$/, '') : 'gambar_' + Date.now()) + ext;
+          resolve({ nama, mimeType: mime, base64, preview: dataUrl });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function prosesFileGambar(files) {
+    const daftar = [...files].filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!daftar.length) return;
+    for (const file of daftar) {
+      const tempId = nextUid();
+      let hasil;
+      try {
+        hasil = await kompresGambar(file);
+      } catch (e) {
+        alert('Gagal memproses gambar: ' + e.message);
+        continue;
+      }
+      const entry = { id: tempId, src: hasil.preview, alt: hasil.nama, uploading: true };
+      edGambar.push(entry);
+      renderGbrEditor();
+      try {
+        const rec = await apiPost({
+          action: 'uploadGambar',
+          nama: hasil.nama,
+          mimeType: hasil.mimeType,
+          base64: hasil.base64
+        });
+        const target = edGambar.find(g => g.id === tempId);
+        if (target) {
+          target.src = rec.url || ('https://lh3.googleusercontent.com/d/' + rec.id);
+          target.uploading = false;
+        }
+        infoToast('Gambar diunggah ke Google Drive');
+      } catch (e) {
+        edGambar = edGambar.filter(g => g.id !== tempId);
+        alert('Gagal mengunggah gambar ke Google Drive: ' + e.message + '\n\nPastikan action "uploadGambar" sudah ditambahkan ke Google Apps Script dan di-deploy versi baru.');
+      } finally {
+        renderGbrEditor();
+      }
+    }
+  }
+
+  function pilihGambar(input) {
+    if (input.files && input.files.length) prosesFileGambar(input.files);
+    input.value = '';
+  }
+
+  function ambilJawaban() {
+    return rakitJawaban({
+      mode: edMode,
+      gambar: edGambar,
+      html: el('itemJawab').innerHTML,
+      checklist: edChecklist
+    });
+  }
+
+  function ambilFileGambarClipboard(cd) {
+    if (!cd) return [];
+    const files = [...(cd.files || [])].filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!files.length && cd.items) {
+      for (const it of cd.items) {
+        if (it.kind === 'file' && it.type && it.type.startsWith('image/')) {
+          const f = it.getAsFile();
+          if (f) files.push(f);
+        }
+      }
+    }
+    return files;
+  }
+
+  // Paste: jika ada gambar di clipboard -> upload; jika teks/HTML -> sanitasi ke editor teks
+  el('mItemBox').addEventListener('paste', e => {
+    const files = ambilFileGambarClipboard(e.clipboardData || window.clipboardData);
+    if (files.length) {
+      e.preventDefault();
+      prosesFileGambar(files);
+    }
+  });
+
   el('itemJawab').addEventListener('paste', e => {
-    e.preventDefault();
     const cd = e.clipboardData || window.clipboardData;
+    if (ambilFileGambarClipboard(cd).length) return;
+    e.preventDefault();
     const html = cd.getData('text/html');
     const hasil = html ? sanitasi(html) : esc(cd.getData('text/plain')).replace(/\r?\n/g, '<br>');
     document.execCommand('insertHTML', false, hasil);
   });
+
+  // Drag & drop gambar ke modal
+  const mBox = el('mItemBox');
+  mBox.addEventListener('dragover', e => {
+    if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) {
+      e.preventDefault();
+      mBox.classList.add('drop-aktif');
+    }
+  });
+  mBox.addEventListener('dragleave', e => {
+    if (!mBox.contains(e.relatedTarget)) mBox.classList.remove('drop-aktif');
+  });
+  mBox.addEventListener('drop', e => {
+    mBox.classList.remove('drop-aktif');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      e.preventDefault();
+      prosesFileGambar(e.dataTransfer.files);
+    }
+  });
+
+  /* ===== Lightbox preview gambar ===== */
+  let lbList = [], lbIdx = 0;
+  function bukaLightbox(list, idx) {
+    lbList = list || [];
+    if (!lbList.length) return;
+    lbIdx = Math.max(0, Math.min(idx || 0, lbList.length - 1));
+    tampilLightbox();
+    el('lightbox').classList.add('show');
+  }
+  function tampilLightbox() {
+    const img = el('lbImg');
+    img.dataset.fb = '';
+    img.src = lbList[lbIdx];
+    pasangFallbackGambar(img);
+    const multi = lbList.length > 1;
+    el('lbPrev').style.display = multi ? 'flex' : 'none';
+    el('lbNext').style.display = multi ? 'flex' : 'none';
+    el('lbInfo').style.display = multi ? '' : 'none';
+    el('lbInfo').textContent = (lbIdx + 1) + ' / ' + lbList.length;
+  }
+  function geserLightbox(d) {
+    if (lbList.length <= 1) return;
+    lbIdx = (lbIdx + d + lbList.length) % lbList.length;
+    tampilLightbox();
+  }
+  function tutupLightbox() { el('lightbox').classList.remove('show'); }
 
   /* ===== Pencarian ===== */
   let q = '';
@@ -519,6 +1056,114 @@
     return d;
   }
 
+  const selesaiTutup = new Set(); // id item yang bagian "Selesai"-nya sedang dilipat
+  const syncAntri = new Map();    // antrian auto-save checklist per item id
+
+  function jadwalkanSimpanChecklist(item) {
+    let st = syncAntri.get(item.id);
+    if (!st) { st = { timer: null, busy: false, pending: false }; syncAntri.set(item.id, st); }
+    clearTimeout(st.timer);
+    st.timer = setTimeout(() => eksekusiSimpanChecklist(item), 450);
+  }
+
+  async function eksekusiSimpanChecklist(item) {
+    const st = syncAntri.get(item.id);
+    if (!st) return;
+    if (st.busy) { st.pending = true; return; }
+    st.busy = true;
+    st.pending = false;
+    try {
+      await apiPost({ action: 'editItem', id: item.id, pertanyaan: item.pertanyaan, jawaban: item.jawaban });
+      infoToast('Checklist tersimpan ke Google Sheets');
+    } catch (e) {
+      alert('Gagal menyimpan perubahan checklist: ' + e.message);
+    } finally {
+      st.busy = false;
+      if (st.pending) eksekusiSimpanChecklist(item);
+    }
+  }
+
+  function isiBodyItem(body, i, cari) {
+    body.innerHTML = '';
+    const parsed = parseJawaban(i.jawaban);
+
+    // 1. Galeri gambar (jika ada)
+    if (parsed.gambar.length) {
+      const gal = document.createElement('div');
+      gal.className = 'galeri-view' + (parsed.gambar.length === 1 ? ' satu' : '');
+      const urls = parsed.gambar.map(g => g.src);
+      parsed.gambar.forEach((g, idx) => {
+        const img = document.createElement('img');
+        img.src = g.src;
+        img.alt = g.alt || 'Gambar';
+        img.loading = 'lazy';
+        pasangFallbackGambar(img);
+        img.onclick = e => { e.stopPropagation(); bukaLightbox(urls, idx); };
+        gal.appendChild(img);
+      });
+      body.appendChild(gal);
+    }
+
+    // 2. Isi catatan: mode Checklist Google Keep atau mode Teks
+    if (parsed.mode === 'checklist') {
+      const wrap = document.createElement('div');
+      wrap.className = 'keep-view';
+      const aktifIdx = [], selesaiIdx = [];
+      parsed.checklist.forEach((c, idx) => {
+        if (c.done) selesaiIdx.push(idx); else aktifIdx.push(idx);
+      });
+
+      const buatBarisView = idx => {
+        const c = parsed.checklist[idx];
+        const row = document.createElement('div');
+        row.className = 'keep-item' + (c.done ? ' done' : '');
+        const chk = document.createElement('span');
+        chk.className = 'keep-chk';
+        chk.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>';
+        const txt = document.createElement('span');
+        txt.className = 'keep-txt';
+        txt.textContent = c.text;
+        if (cari) sorot(txt, q);
+        row.append(chk, txt);
+        row.onclick = e => {
+          e.stopPropagation();
+          parsed.checklist[idx].done = !parsed.checklist[idx].done;
+          i.jawaban = rakitJawaban(parsed);
+          simpanCache();
+          isiBodyItem(body, i, cari);
+          jadwalkanSimpanChecklist(i);
+        };
+        return row;
+      };
+
+      aktifIdx.forEach(idx => wrap.appendChild(buatBarisView(idx)));
+
+      if (selesaiIdx.length) {
+        const dilipat = !cari && selesaiTutup.has(i.id);
+        const sep = document.createElement('button');
+        sep.type = 'button';
+        sep.className = 'keep-sep' + (dilipat ? ' tutup' : '');
+        sep.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 5l5 6 5-6z"/></svg><span>' + selesaiIdx.length + ' item selesai</span>';
+        const doneBox = document.createElement('div');
+        doneBox.className = 'keep-done-box' + (dilipat ? ' hide' : '');
+        selesaiIdx.forEach(idx => doneBox.appendChild(buatBarisView(idx)));
+        sep.onclick = e => {
+          e.stopPropagation();
+          if (selesaiTutup.has(i.id)) selesaiTutup.delete(i.id); else selesaiTutup.add(i.id);
+          sep.classList.toggle('tutup');
+          doneBox.classList.toggle('hide');
+        };
+        wrap.append(sep, doneBox);
+      }
+      body.appendChild(wrap);
+    } else if (parsed.html) {
+      const txtWrap = document.createElement('div');
+      txtWrap.innerHTML = parsed.html;
+      if (cari) sorot(txtWrap, q);
+      body.appendChild(txtWrap);
+    }
+  }
+
   function buatItem(i) {
     const cari = !!q;
     const w = document.createElement('div');
@@ -551,8 +1196,8 @@
     };
     const body = document.createElement('div');
     body.className = 'item-body';
-    body.innerHTML = toHtml(i.jawaban);
-    if (cari) { sorot(h3, q); sorot(body, q); }
+    if (cari) sorot(h3, q);
+    isiBodyItem(body, i, cari);
     w.append(head, body);
     return w;
   }
@@ -571,7 +1216,15 @@
     btn.textContent = 'Menjawab...';
     try {
       const hasil = await apiPost({ action: 'tanyaGemini', pertanyaan: tanya });
-      el('itemJawab').innerHTML = toHtml(hasil);
+      if (edMode === 'checklist') {
+        const baris = htmlKeBarisTeks(toHtml(hasil));
+        edChecklist = baris.length
+          ? baris.map(t => ({ id: nextUid(), text: t.replace(/^[-*•\d.)]+\s*/, ''), done: false }))
+          : [{ id: nextUid(), text: '', done: false }];
+        renderKeepEditor();
+      } else {
+        el('itemJawab').innerHTML = toHtml(hasil);
+      }
       infoToast('Jawaban Gemini berhasil diisi');
     } catch (e) {
       alert('Gagal meminta jawaban Gemini: ' + e.message);
@@ -618,11 +1271,20 @@
     editItemId = i ? i.id : null;
     el('itemJudul').textContent = i ? 'Edit Item' : 'Tambah Item';
     el('itemTanya').value = i ? i.pertanyaan : '';
-    el('itemJawab').innerHTML = i ? toHtml(i.jawaban) : '';
+    const parsed = i ? parseJawaban(i.jawaban) : { mode: 'teks', gambar: [], html: '', checklist: [] };
+    edGambar = parsed.gambar.map(g => ({ id: nextUid(), src: g.src, alt: g.alt, uploading: false }));
+    edChecklist = parsed.checklist.length
+      ? parsed.checklist.map(c => ({ id: nextUid(), text: c.text, done: c.done }))
+      : [{ id: nextUid(), text: '', done: false }];
+    edSelesaiTutup = false;
+    el('itemJawab').innerHTML = parsed.mode === 'teks' ? parsed.html : '';
+    setEditorMode(parsed.mode);
+    renderGbrEditor();
     rentang = null;
     el('mItem').classList.add('show'); el('itemTanya').focus();
   }
   async function simpanItem() {
+    if (edGambar.some(g => g.uploading)) return;
     const t = el('itemTanya').value.trim(), j = ambilJawaban();
     if (!t) { el('itemTanya').focus(); return; }
     const b = el('itemSimpan'); b.disabled = true;
@@ -689,7 +1351,7 @@
   /* Klik/ketuk 3x di mana saja = tampilkan/sembunyikan tombol edit & hapus */
   let tapN = 0, tapT = 0, toastT = null;
   document.addEventListener('click', e => {
-    if (e.target.closest('.modal-bg, .cari, .tema')) return;
+    if (e.target.closest('.modal-bg, .cari, .tema, .keep-view, .galeri-view, .lightbox')) return;
     const now = Date.now();
     tapN = (now - tapT < 500) ? tapN + 1 : 1;
     tapT = now;
@@ -707,6 +1369,11 @@
   }, true);
 
   document.addEventListener('keydown', e => {
+    if (el('lightbox').classList.contains('show')) {
+      if (e.key === 'Escape') { tutupLightbox(); return; }
+      if (e.key === 'ArrowLeft') { geserLightbox(-1); return; }
+      if (e.key === 'ArrowRight') { geserLightbox(1); return; }
+    }
     if (e.key === 'Enter' && el('mKat').classList.contains('show')) simpanKategori();
     if (e.key === 'Escape') {
       if (document.activeElement === el('cari') && q) cariHapus(); else { tutup('mKat'); tutup('mItem'); tutup('mHapus'); }
