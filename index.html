@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<title>Tanya Jawab</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +20,71 @@
           --in-text: #ddd; --in-border: #555; --btn-cancel: #3a3a3a; --muted: #777; --mtext: #ddd; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; font-family: 'Poppins', 'Segoe UI', sans-serif; color: var(--abu); background: var(--bg); }
-  .app { display: flex; height: 100vh; overflow: hidden; }
+  .app { display: flex; height: 100vh; height: 100dvh; overflow: hidden;
+         transition: opacity .38s ease, transform .38s cubic-bezier(.22, 1, .36, 1); }
+  body.splash-aktif .app { opacity: 0; transform: scale(.985); }
+
+  /* Animasi Pembuka (Splash Screen ala Aplikasi Android) */
+  .splash { position: fixed; inset: 0; z-index: 9999; background: var(--bg);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 24px; user-select: none; -webkit-tap-highlight-color: transparent;
+            transition: opacity .42s cubic-bezier(.4, 0, .2, 1), visibility .42s ease; }
+  .splash.keluar { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-box { display: flex; flex-direction: column; align-items: center; text-align: center;
+                transition: transform .42s cubic-bezier(.4, 0, .2, 1), opacity .36s ease; }
+  .splash.keluar .splash-box { transform: scale(1.08); opacity: 0; }
+  .splash-icon-wrap { position: relative; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+  .splash-ring { position: absolute; inset: 0; border-radius: 30px; background: rgba(235, 173, 4, .22);
+                 animation: spRing 1.3s cubic-bezier(.2, .8, .2, 1) .15s forwards; opacity: 0; }
+  .splash-icon { position: relative; width: 88px; height: 88px; border-radius: 24px;
+                 background: linear-gradient(135deg, #f6be1e 0%, #e09600 100%);
+                 box-shadow: 0 12px 30px rgba(235, 173, 4, .32), 0 4px 10px rgba(0, 0, 0, .14);
+                 display: flex; align-items: center; justify-content: center;
+                 animation: spIconIn .62s cubic-bezier(.22, 1.32, .36, 1) both; }
+  .splash-icon svg { width: 46px; height: 46px; color: #fff; }
+  .splash-icon .sp-check { stroke-dasharray: 26; stroke-dashoffset: 26;
+                           animation: spDraw .45s ease .38s forwards; }
+  .splash-title { margin: 0; font-size: 24px; font-weight: 600; color: var(--strong); letter-spacing: .3px;
+                  opacity: 0; transform: translateY(12px);
+                  animation: spTextIn .48s cubic-bezier(.22, 1, .36, 1) .24s forwards; }
+  .splash-sub { margin: 6px 0 0; font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: .2px;
+                opacity: 0; transform: translateY(10px);
+                animation: spTextIn .48s cubic-bezier(.22, 1, .36, 1) .36s forwards; }
+  .splash-bar { position: relative; width: 112px; height: 3.5px; border-radius: 99px; margin-top: 28px;
+                background: var(--tog-bg); overflow: hidden; opacity: 0;
+                animation: spFade .35s ease .44s forwards; }
+  .splash-bar::after { content: ''; position: absolute; inset: 0; width: 48%; border-radius: 99px;
+                       background: linear-gradient(90deg, #f6be1e, #ebad04);
+                       animation: spSlide 1.15s cubic-bezier(.4, 0, .2, 1) infinite; }
+
+  @keyframes spIconIn {
+    0% { opacity: 0; transform: scale(.52) translateY(16px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes spRing {
+    0% { opacity: .65; transform: scale(.88); }
+    100% { opacity: 0; transform: scale(1.48); }
+  }
+  @keyframes spDraw {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes spTextIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spFade {
+    to { opacity: 1; }
+  }
+  @keyframes spSlide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(230%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .splash, .splash-box, .splash-icon, .splash-ring, .splash-title, .splash-sub, .splash-bar, .splash-bar::after, .app {
+      animation: none !important; transition-duration: .12s !important;
+    }
+    .splash-title, .splash-sub, .splash-bar { opacity: 1; transform: none; }
+    .splash-icon .sp-check { stroke-dashoffset: 0; }
+  }
 
   /* Sidebar */
   .side { width: 300px; max-width: 80vw; background: var(--side-bg); flex-shrink: 0; display: flex; flex-direction: column;
@@ -62,6 +127,21 @@
          align-items: center; justify-content: center; cursor: pointer; margin-right: 8px; flex-shrink: 0; }
   .tog svg { width: 16px; height: 16px; transition: transform .2s; transform: rotate(-90deg); fill: var(--tog-icon); }
   .item.open .tog svg { transform: rotate(0); }
+  .spk { width: 28px; height: 28px; border-radius: 50%; background: transparent; color: var(--abu); border: 0;
+         display: flex; align-items: center; justify-content: center; cursor: pointer; margin-right: 8px; flex-shrink: 0;
+         transition: background .15s, color .15s; }
+  .spk:hover { background: var(--hover); color: var(--strong); }
+  .spk svg { width: 17px; height: 17px; }
+  .spk.baca { background: rgb(235, 173, 4); color: #fff; animation: spkPulse 1.4s ease-in-out infinite; }
+  .spk.baca:hover { background: #d99c00; color: #fff; }
+  .spk.muat { background: var(--tog-bg); color: rgb(235, 173, 4); cursor: wait; }
+  .spk.muat svg { animation: spkPutar .85s linear infinite; }
+  @keyframes spkPutar { to { transform: rotate(360deg); } }
+  @keyframes spkPulse {
+    0% { box-shadow: 0 0 0 0 rgba(235, 173, 4, .48); }
+    70% { box-shadow: 0 0 0 7px rgba(235, 173, 4, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(235, 173, 4, 0); }
+  }
   .item-body { display: none; padding: 0px 0 10px; font-size: 23px; line-height: 31px;
                font-family: 'Segoe UI', Candara, sans-serif; word-break: break-word; }
   .item.open .item-body { display: block; }
@@ -241,7 +321,26 @@
   })();
 </script>
 </head>
-<body>
+<body class="splash-aktif">
+<!-- Splash Screen Pembuka ala Android -->
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-box">
+    <div class="splash-icon-wrap">
+      <span class="splash-ring"></span>
+      <div class="splash-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 4h10l4 4v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/>
+          <path d="M15 4v4h4"/>
+          <path class="sp-check" d="M7.5 14l2.8 2.8L16.5 10.5"/>
+        </svg>
+      </div>
+    </div>
+    <h2 class="splash-title">Tanya Jawab</h2>
+    <p class="splash-sub">Catatan, Checklist &amp; Referensi</p>
+    <div class="splash-bar"></div>
+  </div>
+</div>
+
 <button class="tema" onclick="toggleTema()" title="Mode gelap / terang">
   <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
   <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -973,6 +1072,30 @@
     render();
   }
 
+  /* ===== Pengontrol Splash Screen Pembuka ===== */
+  const SPLASH_MIN_MS = 1150;
+  const SPLASH_MAX_MS = 2600;
+  const splashMulai = Date.now();
+  let splashDataSiap = false;
+  let splashSelesai = false;
+
+  function tutupSplash() {
+    if (splashSelesai) return;
+    splashSelesai = true;
+    document.body.classList.remove('splash-aktif');
+    const sp = el('splash');
+    if (sp) {
+      sp.classList.add('keluar');
+      setTimeout(() => sp.remove(), 460);
+    }
+  }
+  function cekTutupSplash() {
+    if (splashSelesai || !splashDataSiap) return;
+    const sisa = Math.max(0, SPLASH_MIN_MS - (Date.now() - splashMulai));
+    setTimeout(tutupSplash, sisa);
+  }
+  setTimeout(tutupSplash, SPLASH_MAX_MS);
+
   async function muat(manual) {
     const btn = el('btnSync');
     if (btn) btn.disabled = true;
@@ -981,7 +1104,11 @@
     if (!manual) {
       try {
         const lokal = localStorage.getItem(DB_KEY);
-        if (lokal) terapkanData(JSON.parse(lokal));
+        if (lokal) {
+          terapkanData(JSON.parse(lokal));
+          splashDataSiap = true;
+          cekTutupSplash();
+        }
       } catch (e) {}
     }
 
@@ -1002,6 +1129,8 @@
       }
     } finally {
       if (btn) btn.disabled = false;
+      splashDataSiap = true;
+      cekTutupSplash();
     }
   }
 
@@ -1018,6 +1147,7 @@
       li.append(nm, buatAksi(() => bukaModalKategori(k), () => mintaHapusKategori(k)));
       if (k.id === aktif) li.className = 'active';
       li.onclick = () => {
+        hentikanBaca();
         cariHapus(true);
         aktif = k.id;
         const first = DB.item.find(i => i.kategoriId === aktif);
@@ -1164,6 +1294,227 @@
     }
   }
 
+  /* ===== Mode Baca Dialog Podcast (Gemini 3.8 Flash TTS Wanita & Pria + Fallback Browser) ===== */
+  const IC_SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M19 5a9.5 9.5 0 010 14"/></svg>';
+  const IC_STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.2"/></svg>';
+  const IC_LOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 109 9"/></svg>';
+  let bacaItemId = null;
+  let bacaMuatId = null;
+  let bacaSesi = 0;
+  let suaraId = null;
+  const audioCache = new Map(); // cache ObjectURL audio per item + isi
+  const podcastAudio = new Audio();
+  let audioUnlocked = false;
+  function unlockAudioMobile() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try {
+      podcastAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      const p = podcastAudio.play();
+      if (p && p.then) p.then(() => { podcastAudio.pause(); podcastAudio.currentTime = 0; }).catch(() => {});
+    } catch (e) {}
+  }
+
+  function pilihSuaraId() {
+    if (!('speechSynthesis' in window)) return null;
+    const daftar = window.speechSynthesis.getVoices() || [];
+    const indo = daftar.filter(v => /^id([_-]|$)/i.test(v.lang || ''));
+    suaraId = indo.find(v => /google|natural|online|gadis|ardi/i.test(v.name || '')) || indo[0] || null;
+    return suaraId;
+  }
+  if ('speechSynthesis' in window) {
+    pilihSuaraId();
+    window.speechSynthesis.onvoiceschanged = pilihSuaraId;
+  }
+
+  function perbaruiTombolBaca() {
+    document.querySelectorAll('.spk[data-item-id]').forEach(btn => {
+      const id = btn.dataset.itemId;
+      const sedangMuat = id === bacaMuatId;
+      const aktifBaca = id === bacaItemId;
+      btn.classList.toggle('muat', sedangMuat);
+      btn.classList.toggle('baca', aktifBaca && !sedangMuat);
+      btn.innerHTML = sedangMuat ? IC_LOAD : (aktifBaca ? IC_STOP : IC_SPK);
+      btn.title = sedangMuat ? 'Membuat suara podcast... (klik untuk batal)' : (aktifBaca ? 'Hentikan bacaan' : 'Dengarkan dialog podcast (Wanita & Pria)');
+      btn.setAttribute('aria-label', btn.title);
+    });
+  }
+
+  function hentikanBaca() {
+    bacaSesi++;
+    bacaItemId = null;
+    bacaMuatId = null;
+    podcastAudio.onended = null;
+    podcastAudio.onerror = null;
+    try { podcastAudio.pause(); podcastAudio.currentTime = 0; } catch (e) {}
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    perbaruiTombolBaca();
+  }
+
+  function bagianUntukSuara(i) {
+    const pertanyaan = String(i.pertanyaan || '').trim();
+    const bagianJawab = [];
+    const parsed = parseJawaban(i.jawaban);
+    if (parsed.mode === 'checklist') {
+      const belum = parsed.checklist.filter(c => !c.done && c.text.trim()).map(c => c.text.trim());
+      const selesai = parsed.checklist.filter(c => c.done && c.text.trim()).map(c => c.text.trim());
+      if (belum.length) bagianJawab.push(belum.join('. '));
+      if (selesai.length) bagianJawab.push('Sudah selesai: ' + selesai.join('. '));
+    } else if (parsed.html) {
+      const baris = htmlKeBarisTeks(parsed.html);
+      if (baris.length) bagianJawab.push(baris.join('. '));
+    }
+    if (!bagianJawab.length && parsed.gambar.length) {
+      bagianJawab.push('Catatan ini berisi ' + parsed.gambar.length + ' gambar.');
+    }
+    const jawaban = bagianJawab.join('. ').replace(/\s+/g, ' ').trim();
+    return { pertanyaan, jawaban };
+  }
+
+  function pecahKalimat(teks, maks = 180) {
+    if (!teks) return [];
+    const kalimat = teks.match(/[^.!?]+[.!?]*/g) || [teks];
+    const hasil = [];
+    for (const k of kalimat) {
+      const s = k.trim();
+      if (!s) continue;
+      if (s.length <= maks) { hasil.push(s); continue; }
+      const kata = s.split(/\s+/);
+      let buf = '';
+      for (const w of kata) {
+        if (buf && (buf.length + 1 + w.length) > maks) {
+          hasil.push(buf);
+          buf = w;
+        } else {
+          buf = buf ? (buf + ' ' + w) : w;
+        }
+      }
+      if (buf) hasil.push(buf);
+    }
+    return hasil;
+  }
+
+  function base64KeAudioUrl(base64, mimeType) {
+    const bin = atob(base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: mimeType || 'audio/wav' }));
+  }
+
+  function bicaraFallbackBrowser(i, bagian, sesi) {
+    if (!('speechSynthesis' in window)) {
+      bacaItemId = null;
+      perbaruiTombolBaca();
+      return;
+    }
+    const segmen = [];
+    if (bagian.pertanyaan) pecahKalimat(bagian.pertanyaan).forEach(t => segmen.push({ teks: t, pitch: 1.15 }));
+    if (bagian.jawaban) pecahKalimat(bagian.jawaban).forEach(t => segmen.push({ teks: t, pitch: 0.9 }));
+    const suara = suaraId || pilihSuaraId();
+    bacaMuatId = null;
+    bacaItemId = i.id;
+    perbaruiTombolBaca();
+
+    const bicara = idx => {
+      if (sesi !== bacaSesi) return;
+      if (idx >= segmen.length) {
+        bacaItemId = null;
+        perbaruiTombolBaca();
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(segmen[idx].teks);
+      u.lang = (suara && suara.lang) ? suara.lang : 'id-ID';
+      if (suara) u.voice = suara;
+      u.pitch = segmen[idx].pitch;
+      u.rate = 1;
+      u.onend = () => bicara(idx + 1);
+      u.onerror = () => {
+        if (sesi === bacaSesi) {
+          bacaItemId = null;
+          perbaruiTombolBaca();
+        }
+      };
+      window.speechSynthesis.speak(u);
+    };
+    setTimeout(() => bicara(0), 40);
+  }
+
+  async function toggleBacaItem(i, itemEl) {
+    if (bacaItemId === i.id || bacaMuatId === i.id) {
+      hentikanBaca();
+      return;
+    }
+    if (itemEl && !itemEl.classList.contains('open')) {
+      itemEl.classList.add('open');
+      if (!q) terbuka.add(i.id);
+    }
+    const bagian = bagianUntukSuara(i);
+    if (!bagian.pertanyaan && !bagian.jawaban) {
+      infoToast('Tidak ada teks untuk dibacakan');
+      return;
+    }
+
+    hentikanBaca();
+    const sesi = bacaSesi;
+    const cacheKey = i.id + '|' + bagian.pertanyaan + '|' + bagian.jawaban;
+    let audioUrl = audioCache.get(cacheKey);
+
+    try {
+      if (!audioUrl) {
+        unlockAudioMobile();
+        bacaMuatId = i.id;
+        perbaruiTombolBaca();
+        const rec = await apiPost({
+          action: 'bacaPodcast',
+          pertanyaan: bagian.pertanyaan,
+          jawaban: bagian.jawaban
+        });
+        if (sesi !== bacaSesi) return;
+        audioUrl = base64KeAudioUrl(rec.data, rec.mimeType);
+        audioCache.set(cacheKey, audioUrl);
+      }
+
+      if (sesi !== bacaSesi) return;
+      bacaMuatId = null;
+      bacaItemId = i.id;
+      perbaruiTombolBaca();
+
+      podcastAudio.src = audioUrl;
+      podcastAudio.onended = () => {
+        if (sesi === bacaSesi) {
+          bacaItemId = null;
+          perbaruiTombolBaca();
+        }
+      };
+      podcastAudio.onerror = () => {
+        if (sesi === bacaSesi) {
+          bacaItemId = null;
+          perbaruiTombolBaca();
+          infoToast('Gagal memutar audio podcast');
+        }
+      };
+      try {
+        await podcastAudio.play();
+      } catch (playErr) {
+        if (sesi === bacaSesi) {
+          bacaItemId = null;
+          perbaruiTombolBaca();
+          infoToast('Audio siap! Ketuk ikon speaker sekali lagi untuk memutar');
+        }
+      }
+    } catch (e) {
+      if (sesi !== bacaSesi) return;
+      bacaMuatId = null;
+      infoToast('Suara AI gagal (' + e.message + '), memakai suara perangkat');
+      bicaraFallbackBrowser(i, bagian, sesi);
+    }
+  }
+
+  window.addEventListener('beforeunload', hentikanBaca);
+  window.addEventListener('pagehide', hentikanBaca);
+
   function buatItem(i) {
     const cari = !!q;
     const w = document.createElement('div');
@@ -1180,15 +1531,25 @@
       tag.className = 'kat-tag';
       tag.textContent = k ? k.nama : '-';
       tag.title = 'Buka kategori ini';
-      tag.onclick = e => { e.stopPropagation(); cariHapus(true); aktif = i.kategoriId; render(); };
+      tag.onclick = e => { e.stopPropagation(); hentikanBaca(); cariHapus(true); aktif = i.kategoriId; render(); };
       ttl.appendChild(tag);
     }
+    const spk = document.createElement('button');
+    spk.type = 'button';
+    const sedangMuat = bacaMuatId === i.id;
+    const aktifBaca = bacaItemId === i.id;
+    spk.className = 'spk' + (sedangMuat ? ' muat' : (aktifBaca ? ' baca' : ''));
+    spk.dataset.itemId = i.id;
+    spk.title = sedangMuat ? 'Membuat suara podcast... (klik untuk batal)' : (aktifBaca ? 'Hentikan bacaan' : 'Dengarkan dialog podcast (Wanita & Pria)');
+    spk.setAttribute('aria-label', spk.title);
+    spk.innerHTML = sedangMuat ? IC_LOAD : (aktifBaca ? IC_STOP : IC_SPK);
+    spk.onclick = e => { e.stopPropagation(); toggleBacaItem(i, w); };
     const btn = document.createElement('button');
     btn.className = 'tog';
     btn.innerHTML = '<svg viewBox="0 0 16 16"><path d="M1 3h14L8 14z"/></svg>';
     const right = document.createElement('div');
     right.className = 'right';
-    right.append(buatAksi(() => bukaModalItem(i), () => mintaHapusItem(i)), btn);
+    right.append(buatAksi(() => bukaModalItem(i), () => mintaHapusItem(i)), spk, btn);
     head.append(ttl, right);
     head.onclick = () => {
       if (!cari) { if (terbuka.has(i.id)) terbuka.delete(i.id); else terbuka.add(i.id); }
@@ -1342,6 +1703,7 @@
   }
   function mintaHapusItem(i) {
     mintaHapus('Hapus item "' + i.pertanyaan + '"?', async () => {
+      if (bacaItemId === i.id) hentikanBaca();
       await apiPost({ action: 'hapusItem', id: i.id });
       DB.item = DB.item.filter(x => x.id !== i.id);
       terbuka.delete(i.id);
@@ -1351,7 +1713,7 @@
   /* Klik/ketuk 3x di mana saja = tampilkan/sembunyikan tombol edit & hapus */
   let tapN = 0, tapT = 0, toastT = null;
   document.addEventListener('click', e => {
-    if (e.target.closest('.modal-bg, .cari, .tema, .keep-view, .galeri-view, .lightbox')) return;
+    if (e.target.closest('#splash, .modal-bg, .cari, .tema, .keep-view, .galeri-view, .lightbox, .spk')) return;
     const now = Date.now();
     tapN = (now - tapT < 500) ? tapN + 1 : 1;
     tapT = now;
